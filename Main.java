@@ -19,7 +19,15 @@ import javax.swing.JTabbedPane;
 import javax.swing.JTextField;
 import javax.swing.JTextArea;
 import javax.swing.JScrollPane;
+import javax.swing.JSeparator;
+import javax.swing.JSeparator;
 import javax.swing.BoxLayout;
+import javax.swing.ImageIcon;
+import java.awt.Image;
+import javax.swing.JSeparator;
+
+
+
 
 //connects the databases, posts and user data, the variabls hold the profile info retrieved from the database
 public class Main {
@@ -113,52 +121,102 @@ public class Main {
         JPanel mainPanel = new JPanel(new BorderLayout());
         JPanel leftPanel = new JPanel();
         leftPanel.setPreferredSize(new Dimension(180, 0));
-        JPanel rightPanel = new JPanel();
+
+        // Right sidebar for online friends
+        JPanel rightPanel = new JPanel(new BorderLayout());
         rightPanel.setPreferredSize(new Dimension(180, 0));
+        
+        // Online friends section
+        JPanel onlineFriends = new JPanel(new GridLayout(0, 1, 0, 8));
+        onlineFriends.setBorder(BorderFactory.createEmptyBorder(12, 10, 12, 10));
+        
+        // Section title
+        JLabel onlineTitle = new JLabel("Online Friends");
+        onlineFriends.add(onlineTitle);
+        onlineFriends.add(new JSeparator());
+        
+        // Placeholder friends
+        onlineFriends.add(new JLabel("● Joey"));
+        onlineFriends.add(new JLabel("● John"));
+        onlineFriends.add(new JLabel("● Owen"));
+        
+        // Add section to right sidebar
+        rightPanel.add(onlineFriends, BorderLayout.NORTH);
 
         // The profile section is on the left
-        //adds vertical spacing between the regions
-        // jlabel displays the text and the nit gets centered horizontally
-        //the prefered size creates the dimensitons of the profile picture area
-        //the picture placeholder gets centered north above the profile details
-        JPanel profileContent = new JPanel(new BorderLayout(5, 5));
-        JPanel profilePanel = new JPanel(new BorderLayout());
-        JLabel profileText = new JLabel("Profile picture will go here!", JLabel.CENTER);
-        profilePanel.setPreferredSize(new Dimension(160, 180));
-        profilePanel.add(profileText, BorderLayout.CENTER);
-        profileContent.add(profilePanel, BorderLayout.NORTH);
+        leftPanel.setLayout(new BorderLayout());
 
-        //creates a grid with one column and as many rows that are needed
-        JPanel descriptionPanel = new JPanel(new GridLayout(0, 1));
+    
+        JPanel profileContent = new JPanel(new BorderLayout(5, 5));
+
+        // Creates the panel that holds the profile picture
+        JPanel profilePanel = new JPanel(new BorderLayout());
+        profilePanel.setPreferredSize(new Dimension(160, 180));
+
+        // Loads the profile picture from the project folder
+        ImageIcon profileIcon = new ImageIcon("profile.png");
+
+        // Resizes the picture to fit the profile area
+        Image profileImage = profileIcon.getImage().getScaledInstance(
+            140, 140, Image.SCALE_SMOOTH
+        );
+
+        // Displays the resized image in a centered JLabel
+        JLabel profilePicture = new JLabel(
+            new ImageIcon(profileImage),
+            JLabel.CENTER
+        );
+        
+        profilePanel.add(profilePicture, BorderLayout.CENTER);
+        profileContent.add(profilePanel, BorderLayout.NORTH);
+        profileContent.add(new JSeparator(), BorderLayout.CENTER);
+
+        // Creates a grid with one column and as many rows as needed
+        JPanel descriptionPanel = new JPanel(new GridLayout(0, 1, 0, 6));
+
         JLabel bio = new JLabel();
         JLabel username = new JLabel();
         JLabel birthday = new JLabel();
-        //these are the default values of bio birthday and username, can be changed by the user but is displayed when there are no db value found
 
+        // Default values displayed when no database information is found
         bio.setText("No bio set yet!");
         birthday.setText("No birthday set yet!");
         username.setText("No Username set yet!");
 
-        //checks if the variable isnt null, then if it contains a value replace the default text
+        // Replaces default text with information retrieved from the database
         if (retrievedBio != null) bio.setText(retrievedBio);
         if (retrievedBirthday != null) birthday.setText(retrievedBirthday);
         if (retrievedUsername != null) username.setText(retrievedUsername);
 
-        //Stacks the labels in the order or username, bio, birthday
-        // adds 8 pixels of empty padding around the description panel
-        //places the profile content at the top of the left sidebar
+        // Username section
+        descriptionPanel.add(new JLabel("Username"));
         descriptionPanel.add(username);
+        descriptionPanel.add(new JSeparator());
+        
+        // Bio section
+        descriptionPanel.add(new JLabel("Bio"));
         descriptionPanel.add(bio);
+        descriptionPanel.add(new JSeparator());
+
+        // Birthday section
+        descriptionPanel.add(new JLabel("Birthday"));
         descriptionPanel.add(birthday);
-        descriptionPanel.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        descriptionPanel.add(new JSeparator());
+
+        // Adds spacing around the profile information
+        descriptionPanel.setBorder(
+            BorderFactory.createEmptyBorder(12, 8, 12, 8)
+        );
+
+        // Places the description below the profile picture
         profileContent.add(descriptionPanel, BorderLayout.CENTER);
-        leftPanel.setLayout(new BorderLayout());
+
+        // Adds the complete profile section to the top of the left sidebar
         leftPanel.add(profileContent, BorderLayout.NORTH);
 
-        //Lets one panel contin more than one panel but only displays one at a time 
+        // Allows multiple pages to share the center of the window
         CardLayout pageLayout = new CardLayout();
         JPanel pagePanel = new JPanel(pageLayout);
-
         // Feed title sits at the top with teh padding around it 
         JPanel postsPage = new JPanel(new BorderLayout());
         JLabel postsTitle = new JLabel("Feed", JLabel.CENTER);
