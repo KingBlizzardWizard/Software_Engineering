@@ -38,9 +38,19 @@
     <release>17</release>
     <includes>
         <include>login.java</include>
-        <include>Main.java</include>
+        <include>main.java</include>
         <include>dbManager.java</include>
         <include>FriendManager.java</include>
+        <include>UITheme.java</include>
+        <include>ProfilePanel.java</include>
+        <include>PostsPanel.java</include>
+        <include>FriendsPanel.java</include>
+        <include>SettingsPanel.java</include>
+        <include>ProfilePage.java</include>
+        <include>NavigationPanel.java</include>
+        <include>OnlineFriendsPanel.java</include>
+        <include>DialogTheme.java</include>
+        <include>ProfilePictureManager.java</include>
     </includes>
 </configuration>
 
