@@ -382,6 +382,7 @@ print getUserDate("player", "*Approved Friend's name", "Username/Name")
 
 
         // buttons for the posts tab 
+        int currentPost = 1;
         JButton postsButton = new JButton("Create Post");
         createPostPanel.add(postsButton, BorderLayout.SOUTH);
         postsButton.addActionListener(e -> {
@@ -414,19 +415,13 @@ print getUserDate("player", "*Approved Friend's name", "Username/Name")
                 posts.add(text);
             } catch (SQLException e1){
                 System.out.println(e1.getMessage());
-            }
-            
-
-
+            }       
         });
 
         // buttons for the setting tab 
         JButton profileButton = new JButton("Change Profile Picture");
         settings.add(profileButton);
         
-
-
-
 
         JButton changeUsernameButton = new JButton("Change username");
         settings.add(changeUsernameButton);
@@ -609,16 +604,9 @@ print getUserDate("player", "*Approved Friend's name", "Username/Name")
             login.createWindow();
             frame.dispose();
         });
-
         settings.add(logoutButton);
-
         frame.setVisible(true);
-
-
-
     }
-
-
 
     // Creates a post card matching new UI
     private static JPanel createPostCard(String content) {
@@ -632,9 +620,4 @@ print getUserDate("player", "*Approved Friend's name", "Username/Name")
         postCard.add(postText, BorderLayout.CENTER);
         return postCard;
     }
-
-    // SOCIAL MEDIA PROFILE INSTEAD OF CHESS
- 
 }
-
-
