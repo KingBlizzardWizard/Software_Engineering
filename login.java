@@ -1,246 +1,347 @@
 
-// imports libraries for gui, login and database
 import org.mindrot.jbcrypt.BCrypt;
-import java.awt.GridLayout;
+
+import java.awt.*;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JPasswordField;
-import javax.swing.JTextField;
-import javax.swing.SwingUtilities;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.LineBorder;
 
 public class login {
 
-    // tells java where the SQLite database is located
     static String DB_URL = "jdbc:sqlite:userdata.db";
 
+    // UI colors.
+    private static final Color BACKGROUND = new Color(18, 26, 36);
+    private static final Color PANEL = new Color(32, 44, 58);
+    private static final Color INPUT = new Color(17, 27, 40);
+    private static final Color CYAN = new Color(6, 182, 212);
+    private static final Color WHITE = new Color(241, 245, 249);
+    private static final Color MUTED = new Color(148, 163, 184);
+
     public static void main(String[] args) {
-        // opens the login window
         SwingUtilities.invokeLater(login::createWindow);
     }
 
-    // creates and displays the login window
     public static void createWindow() {
 
-        // creates the main window
-        JFrame frame = new JFrame("Login Menu");
-
-        // closes the program when the window is closed
+        JFrame frame = new JFrame("Login");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-
-        // sets the window dimensions
-        frame.setSize(380, 190);
-
-        // centers the window
+        frame.setSize(460, 390);
         frame.setLocationRelativeTo(null);
+        frame.setResizable(false);
 
-        // creates a grid with 3 rows, 2 columns and spacing between components
-        JPanel panel = new JPanel(new GridLayout(3, 2, 10, 10));
+        // Main background.
+        JPanel mainPanel = new JPanel(new BorderLayout(0, 20));
+        mainPanel.setBackground(BACKGROUND);
+        mainPanel.setBorder(new EmptyBorder(25, 35, 25, 35));
 
-        // adds padding around the inside of the panel
-        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        // Header.
+        JPanel headerPanel = new JPanel();
+        headerPanel.setLayout(
+            new BoxLayout(headerPanel, BoxLayout.Y_AXIS)
+        );
+        headerPanel.setBackground(BACKGROUND);
 
-        // creates the user input textbox
+        JLabel titleLabel = new JLabel("Start Sharing");
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 26));
+        titleLabel.setForeground(WHITE);
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel subtitleLabel = new JLabel(
+            "Sign in or create an account to continue"
+        );
+        subtitleLabel.setFont(new Font("Arial", Font.PLAIN, 13));
+        subtitleLabel.setForeground(MUTED);
+        subtitleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        headerPanel.add(titleLabel);
+        headerPanel.add(Box.createVerticalStrut(8));
+        headerPanel.add(subtitleLabel);
+
+        // Login card.
+        JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBackground(PANEL);
+        panel.setBorder(new EmptyBorder(20, 22, 20, 22));
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1;
+        gbc.insets = new Insets(5, 0, 5, 0);
+
+        // Username.
+        JLabel usernameLabel = new JLabel("Username");
+        styleLabel(usernameLabel);
+
         JTextField usernameField = new JTextField();
+        styleField(usernameField);
 
-        // creates a password textbox that hides the typed characters
+        gbc.gridy = 0;
+        panel.add(usernameLabel, gbc);
+
+        gbc.gridy = 1;
+        panel.add(usernameField, gbc);
+
+        // Password.
+        JLabel passwordLabel = new JLabel("Password");
+        styleLabel(passwordLabel);
+
         JPasswordField passwordField = new JPasswordField();
+        styleField(passwordField);
 
-        // creates the register button
+        gbc.gridy = 2;
+        gbc.insets = new Insets(12, 0, 5, 0);
+        panel.add(passwordLabel, gbc);
+
+        gbc.gridy = 3;
+        gbc.insets = new Insets(5, 0, 12, 0);
+        panel.add(passwordField, gbc);
+
+        // Buttons.
         JButton registerButton = new JButton("Register");
-
-        // creates the login button
         JButton loginButton = new JButton("Login");
 
-        // adds the username label and input box to the panel
-        panel.add(new JLabel("Username:"));
-        panel.add(usernameField);
+        styleButton(registerButton, false);
+        styleButton(loginButton, true);
 
-        // adds the password label and input box
-        panel.add(new JLabel("Password:"));
-        panel.add(passwordField);
+        JPanel buttonPanel = new JPanel(
+            new GridLayout(1, 2, 12, 0)
+        );
+        buttonPanel.setBackground(PANEL);
+        buttonPanel.add(registerButton);
+        buttonPanel.add(loginButton);
 
-        // adds both buttons to the panel
-        panel.add(registerButton);
-        panel.add(loginButton);
+        gbc.gridy = 4;
+        gbc.insets = new Insets(5, 0, 0, 0);
+        panel.add(buttonPanel, gbc);
 
-        // runs when the user clicks register
+        // Footer.
+        JLabel footerLabel = new JLabel("INSERT NAME HERE");
+        footerLabel.setFont(new Font("Arial", Font.PLAIN, 11));
+        footerLabel.setForeground(MUTED);
+        footerLabel.setHorizontalAlignment(SwingConstants.CENTER);
+
+        mainPanel.add(headerPanel, BorderLayout.NORTH);
+        mainPanel.add(panel, BorderLayout.CENTER);
+        mainPanel.add(footerLabel, BorderLayout.SOUTH);
+
+        // --------------------------------------------------
+        // REGISTRATION FUNCTIONALITY
+        // --------------------------------------------------
+
         registerButton.addActionListener(e -> {
 
-            // gets the username and removes spaces from the beginning and end
             String username = usernameField.getText().trim();
-
-            // gets the password from the password field
             String password = new String(passwordField.getPassword());
 
-            // checks if the fields are empty
             if (username.isEmpty() || password.isEmpty()) {
 
-                // displays a warning message
-                JOptionPane.showMessageDialog(frame,
-                    "Enter a username and password.");
+                DialogTheme.showMessage(
+                    frame,
+                    "Enter a username and password.",
+                    "Missing Information",
+                    JOptionPane.WARNING_MESSAGE
+                );
 
-                // stops the registration if one of the fields is empty
                 return;
             }
 
-            // connects to the SQLite database
-            // try with resources automatically closes the connection
             try (Connection con = DriverManager.getConnection(DB_URL)) {
 
-                // SQL query to check whether the name already exists
                 String checkSql =
                     "SELECT 1 FROM player WHERE name = ?";
 
-                // prepares the query so the username can be inserted
                 try (PreparedStatement check =
                          con.prepareStatement(checkSql)) {
 
-                    // replaces the ? in the query with the username
                     check.setString(1, username);
 
-                    // executes the query and stores the results
                     try (ResultSet rs = check.executeQuery()) {
 
-                        // if a row exists, then that username is already taken
                         if (rs.next()) {
 
-                            // tells the user that the name is already taken
-                            JOptionPane.showMessageDialog(frame,
-                                "That username is already taken.");
+                            DialogTheme.showMessage(
+                                frame,
+                                "That username is already taken.",
+                                "Username Unavailable",
+                                JOptionPane.WARNING_MESSAGE
+                            );
 
-                            // stops the registration process
                             return;
                         }
                     }
                 }
 
-                // hashes the password before storing it in the database
                 String hashedPassword = hashPassword(password);
 
-                // SQL query to insert a new player into the database
                 String sql =
                     "INSERT INTO player (name, password) VALUES (?, ?)";
 
-                // prepares the insert statement
                 try (PreparedStatement stmt =
                          con.prepareStatement(sql)) {
 
-                    // replaces the first ? with the username
                     stmt.setString(1, username);
-
-                    // replaces the second ? with the hashed password
                     stmt.setString(2, hashedPassword);
 
-                    // executes the insert statement to save the new account
                     stmt.executeUpdate();
                 }
 
-                // confirms the account was created
-                JOptionPane.showMessageDialog(frame,
-                    "Account created successfully!");
+                DialogTheme.showMessage(
+                    frame,
+                    "Account created successfully!",
+                    "Registration Successful",
+                    JOptionPane.INFORMATION_MESSAGE
+                );
 
-                // clears the password field after registration
                 passwordField.setText("");
 
             } catch (SQLException ex) {
 
-                // displays an error if the database operation fails
-                JOptionPane.showMessageDialog(frame,
-                    "Registration failed: " + ex.getMessage());
+                DialogTheme.showMessage(
+                    frame,
+                    "Registration failed: " + ex.getMessage(),
+                    "Registration Error",
+                    JOptionPane.ERROR_MESSAGE
+                );
             }
         });
 
-        // runs when the user clicks login
+        // --------------------------------------------------
+        // LOGIN FUNCTIONALITY
+        // --------------------------------------------------
+
         loginButton.addActionListener(e -> {
 
-            // gets the username and removes surrounding spaces
             String username = usernameField.getText().trim();
-
-            // gets the password entered by the user
             String password = new String(passwordField.getPassword());
 
-            // searches for a player with a matching name
-            // if found, returns the player ID and stored password hash
             String sql =
                 "SELECT player_id, password FROM player WHERE name = ?";
 
-            // opens the database connection and prepares the query
             try (Connection con = DriverManager.getConnection(DB_URL);
                  PreparedStatement stmt = con.prepareStatement(sql)) {
 
-                // replaces the first ? with the username
                 stmt.setString(1, username);
 
-                // runs the query and stores the matching results
                 try (ResultSet rs = stmt.executeQuery()) {
 
-                    // checks whether the username exists
                     if (rs.next()) {
 
-                        // retrieves the hashed password from the database
                         String storedHash = rs.getString("password");
 
-                        // checks whether the entered password matches the stored hash
                         if (verifyPassword(password, storedHash)) {
 
-                            // displays a welcome message and the player's ID
-                            JOptionPane.showMessageDialog(frame,
+                            DialogTheme.showMessage(
+                                frame,
                                 "Login successful! Welcome, " + username
-                                + "!\nPlayer ID: " + rs.getInt("player_id"));
+                                + "!\nPlayer ID: " + rs.getInt("player_id"),
+                                "Login Successful",
+                                JOptionPane.INFORMATION_MESSAGE
+                            );
 
-                            // initializes the player's default profile
-                            Main.initializeDefaultProfile(username);
+                            main.initializeDefaultProfile(username);
 
-                            // closes the login window
                             frame.dispose();
 
                         } else {
 
-                            // password does not match
-                            JOptionPane.showMessageDialog(frame,
-                                "Incorrect username or password.");
+                            DialogTheme.showMessage(
+                                frame,
+                                "Incorrect username or password.",
+                                "Login Failed",
+                                JOptionPane.ERROR_MESSAGE
+                            );
                         }
 
                     } else {
 
-                        // username does not exist
-                        JOptionPane.showMessageDialog(frame,
-                            "Incorrect username or password.");
+                        DialogTheme.showMessage(
+                            frame,
+                            "Incorrect username or password.",
+                            "Login Failed",
+                            JOptionPane.ERROR_MESSAGE
+                        );
                     }
                 }
 
             } catch (SQLException ex) {
 
-                // displays an error if the database operation fails
-                JOptionPane.showMessageDialog(frame,
-                    "Login failed: " + ex.getMessage());
+                DialogTheme.showMessage(
+                    frame,
+                    "Login failed: " + ex.getMessage(),
+                    "Login Error",
+                    JOptionPane.ERROR_MESSAGE
+                );
             }
         });
 
-        // places the panel inside the main window
-        frame.add(panel);
-
-        // makes the window visible to the user
+        frame.setContentPane(mainPanel);
         frame.setVisible(true);
     }
 
-    // hashes the password before it is stored in the database
+    // --------------------------------------------------
+    // LOGIN SCREEN STYLING
+    // --------------------------------------------------
+
+    // Styles labels.
+    private static void styleLabel(JLabel label) {
+        label.setFont(new Font("Arial", Font.BOLD, 13));
+        label.setForeground(WHITE);
+    }
+
+    // Styles text fields.
+    private static void styleField(JTextField field) {
+        field.setFont(new Font("Arial", Font.PLAIN, 14));
+        field.setForeground(WHITE);
+        field.setBackground(INPUT);
+        field.setCaretColor(CYAN);
+        field.setBorder(BorderFactory.createCompoundBorder(
+            new LineBorder(new Color(59, 74, 92), 1),
+            new EmptyBorder(9, 10, 9, 10)
+        ));
+    }
+
+    // Styles buttons.
+    private static void styleButton(JButton button, boolean primary) {
+
+        button.setFont(new Font("Arial", Font.BOLD, 13));
+        button.setFocusPainted(false);
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        button.setPreferredSize(new Dimension(120, 38));
+
+        if (primary) {
+            button.setBackground(CYAN);
+            button.setForeground(new Color(8, 32, 42));
+            button.setBorder(
+                BorderFactory.createEmptyBorder(8, 12, 8, 12)
+            );
+        } else {
+            button.setBackground(PANEL);
+            button.setForeground(new Color(103, 232, 249));
+            button.setBorder(new LineBorder(CYAN, 1));
+        }
+
+        button.setOpaque(true);
+    }
+
+    // --------------------------------------------------
+    // PASSWORD HASHING
+    // --------------------------------------------------
+
     public static String hashPassword(String password) {
         return BCrypt.hashpw(password, BCrypt.gensalt(12));
     }
 
-    // checks whether the entered password matches the stored hash
-    public static boolean verifyPassword(String password, String hashedPassword) {
+    // Password verification.
+    public static boolean verifyPassword(
+        String password, String hashedPassword
+    ) {
         return BCrypt.checkpw(password, hashedPassword);
     }
 }
