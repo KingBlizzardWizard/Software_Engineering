@@ -10,13 +10,14 @@ import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 import javax.swing.SwingConstants;
 
 public class ProfilePage extends JPanel {
 
     private JLabel profilePicture;
     private JLabel profileUsername;
-    private JLabel profileBio;
+    private JTextArea profileBio;
     private JLabel profileBirthday;
 
     private JPanel profilePosts;
@@ -60,13 +61,21 @@ public class ProfilePage extends JPanel {
         );
         profileUsername.setForeground(UITheme.TEXT_COLOR);
 
-        profileBio = new JLabel(
+        // Bio text that automatically wraps onto multiple lines.
+        profileBio = new JTextArea(
             bio == null || bio.isEmpty() ? "No bio set yet!" : bio
         );
         profileBio.setFont(
             new Font("SansSerif", Font.PLAIN, 15)
         );
         profileBio.setForeground(UITheme.MUTED_TEXT);
+        profileBio.setBackground(UITheme.PANEL_BACKGROUND);
+        profileBio.setLineWrap(true);
+        profileBio.setWrapStyleWord(true);
+        profileBio.setEditable(false);
+        profileBio.setFocusable(false);
+        profileBio.setOpaque(false);
+        profileBio.setBorder(null);
 
         profileBirthday = new JLabel(
             "Birthday: " +
@@ -79,7 +88,7 @@ public class ProfilePage extends JPanel {
         profileBirthday.setForeground(UITheme.MUTED_TEXT);
 
         JPanel textInformation = new JPanel(
-            new BorderLayout(0, 15)
+            new BorderLayout(0, 10)
         );
         textInformation.setBackground(UITheme.PANEL_BACKGROUND);
 
@@ -157,6 +166,8 @@ public class ProfilePage extends JPanel {
         profileBio.setText(
             bio == null || bio.isEmpty() ? "No bio set yet!" : bio
         );
+        profileBio.revalidate();
+        profileBio.repaint();
     }
 
     public void setBirthday(String birthday) {

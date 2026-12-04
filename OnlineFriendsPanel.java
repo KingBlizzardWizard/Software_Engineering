@@ -1,20 +1,19 @@
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.FlowLayout;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.SwingConstants;
+import javax.swing.JScrollPane;
 
 public class OnlineFriendsPanel extends JPanel {
 
-    private static final Color CYAN = new Color(0, 220, 235);
+    private JPanel friendsList;
 
     public OnlineFriendsPanel() {
 
@@ -38,62 +37,66 @@ public class OnlineFriendsPanel extends JPanel {
             BorderFactory.createEmptyBorder(18, 12, 18, 12)
         );
 
-        // Header.
-        JLabel title = new JLabel("ONLINE FRIENDS");
+        // Friends heading.
+        JLabel title = new JLabel("FRIENDS");
         title.setFont(new Font("SansSerif", Font.BOLD, 12));
         title.setForeground(UITheme.MUTED_TEXT);
         title.setAlignmentX(CENTER_ALIGNMENT);
 
         content.add(title);
-        content.add(Box.createVerticalStrut(8));
+        content.add(Box.createVerticalStrut(15));
 
-        // Centered online count with cyan indicator.
-        JPanel countPanel = new JPanel(
-            new FlowLayout(FlowLayout.CENTER, 5, 0)
+        // Friends list.
+        friendsList = new JPanel();
+        friendsList.setLayout(
+            new BoxLayout(friendsList, BoxLayout.Y_AXIS)
         );
-        countPanel.setBackground(UITheme.PANEL_BACKGROUND);
+        friendsList.setBackground(UITheme.PANEL_BACKGROUND);
 
-        JLabel countIndicator = createCyanIndicator();
+        // Placeholder friends until the database is connected.
+        addFriend("Joey");
+        addFriend("John");
+        addFriend("Owen");
 
-        JLabel count = new JLabel("3 friends online");
-        count.setFont(new Font("SansSerif", Font.BOLD, 12));
-        count.setForeground(CYAN);
+        JScrollPane friendsScroll = new JScrollPane(friendsList);
+        friendsScroll.setBorder(BorderFactory.createEmptyBorder());
+        friendsScroll.setBackground(UITheme.PANEL_BACKGROUND);
+        friendsScroll.getViewport().setBackground(
+            UITheme.PANEL_BACKGROUND
+        );
 
-        countPanel.add(countIndicator);
-        countPanel.add(count);
+        content.add(friendsScroll);
 
-        content.add(countPanel);
-        content.add(Box.createVerticalStrut(18));
-
-        // Friend cards.
-        content.add(createFriendCard("Joey"));
-        content.add(Box.createVerticalStrut(8));
-
-        content.add(createFriendCard("John"));
-        content.add(Box.createVerticalStrut(8));
-
-        content.add(createFriendCard("Owen"));
-
-        add(content, BorderLayout.NORTH);
+        add(content, BorderLayout.CENTER);
     }
 
-    // Creates a cyan indicator that resists theme overrides.
-    private JLabel createCyanIndicator() {
+    // Adds a friend to the list.
+    public void addFriend(String username) {
 
-        JLabel indicator = new JLabel("●") {
-            @Override
-            public void setForeground(Color color) {
-                super.setForeground(CYAN);
-            }
-        };
+        JPanel friendCard = createFriendCard(username);
 
-        indicator.setFont(
-            new Font("SansSerif", Font.BOLD, 12)
-        );
+        friendsList.add(friendCard);
+        friendsList.add(Box.createVerticalStrut(8));
 
-        indicator.setForeground(CYAN);
+        friendsList.revalidate();
+        friendsList.repaint();
+    }
 
-        return indicator;
+    // Removes all friends from the list.
+    public void clearFriends() {
+        friendsList.removeAll();
+        friendsList.revalidate();
+        friendsList.repaint();
+    }
+
+    // Replaces the displayed friends with an updated list.
+    public void setFriends(java.util.List<String> usernames) {
+
+        clearFriends();
+
+        for (String username : usernames) {
+            addFriend(username);
+        }
     }
 
     // Creates an individual friend card.
@@ -104,6 +107,9 @@ public class OnlineFriendsPanel extends JPanel {
         );
 
         card.setBackground(UITheme.INPUT_BACKGROUND);
+        card.setMaximumSize(
+            new Dimension(Integer.MAX_VALUE, 45)
+        );
 
         card.setBorder(
             BorderFactory.createCompoundBorder(
@@ -118,7 +124,6 @@ public class OnlineFriendsPanel extends JPanel {
             new Font("SansSerif", Font.BOLD, 13)
         );
 
-        card.add(createCyanIndicator());
         card.add(name);
 
         return card;
