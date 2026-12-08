@@ -111,6 +111,21 @@ public class FriendsPanel extends JPanel {
         panel.add(scrollPane, BorderLayout.CENTER);
 
 
+        String sql = "SELECT user2 FROM friends WHERE status = 'ACCEPTED' AND user1 = '" + main.retrievedUsername + "'" ;
+        try (var conn = DriverManager.getConnection(DB_URL);
+             var stmt = conn.createStatement();
+             var rs = stmt.executeQuery(sql)) {
+
+            System.out.println("Retrieving user friends");
+            System.out.println(rs.getString("user2"));
+
+            while (rs.next()) {;
+                String user2 = rs.getString("user2");
+                addFriendCard(user2);
+            }
+        }catch (SQLException e){}
+            
+
         
 
 
@@ -230,10 +245,10 @@ public class FriendsPanel extends JPanel {
         outgoingRequestsPanel = createListPanel();
 
         // Temporary sample requests.
-        addIncomingRequest("Jordan Lee");
-        addIncomingRequest("Morgan Chen");
+        // addIncomingRequest("Jordan Lee");
+        // addIncomingRequest("Morgan Chen");
 
-        addOutgoingRequest("Casey Brooks");
+        // addOutgoingRequest("Casey Brooks");
 
         String sqlQuery = "SELECT user2 FROM friends WHERE status = 'PENDING' AND user1 = '" + main.retrievedUsername + "'";
         try (var conn = DriverManager.getConnection(DB_URL);
@@ -329,6 +344,8 @@ public class FriendsPanel extends JPanel {
         JPanel card = createUserCard(username);
 
         JLabel status = new JLabel("Connected");
+        JButton removeFriend = new JButton("Remove Friend");
+
 
         status.setForeground(UITheme.ACCENT_COLOR);
 
@@ -338,12 +355,30 @@ public class FriendsPanel extends JPanel {
 
         statusPanel.setBackground(UITheme.INPUT_BACKGROUND);
         statusPanel.add(status);
+        statusPanel.add(removeFriend);
 
         card.add(statusPanel, BorderLayout.SOUTH);
 
         friendsListPanel.add(card);
+        
         friendsListPanel.add(Box.createVerticalStrut(10));
+
+        removeFriend.addActionListener(e ->{
+            FriendManager.denyFriendRequest(main.retrievedUsername, username);
+
+
+
+
+        }
+        );
+
+        
     }
+
+
+    // try (var conn = DriverManager.getConnection(DB_URL);
+    //          var stmt = conn.createStatement();
+    //          var rs = stmt.executeQuery(sqlQuery)) {
 
     // Creates an incoming request card.
     private void addIncomingRequest(String username) {
