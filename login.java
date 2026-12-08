@@ -181,13 +181,14 @@ public class login {
                 String hashedPassword = hashPassword(password);
 
                 String sql =
-                    "INSERT INTO player (name, password) VALUES (?, ?)";
+                    "INSERT INTO player (name, password, username) VALUES (?, ?, ?)";
 
                 try (PreparedStatement stmt =
                          con.prepareStatement(sql)) {
 
                     stmt.setString(1, username);
                     stmt.setString(2, hashedPassword);
+                    stmt.setString(3, username);
 
                     stmt.executeUpdate();
                 }
