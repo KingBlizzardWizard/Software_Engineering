@@ -99,16 +99,15 @@ public class PostsPanel extends JPanel {
     }
 
     // Creates the visual layout for an individual post.
-    public static JPanel createPostCard(String content) {
+    public static JPanel createPostCard(String content,String username) {
 
         JPanel postCard = new JPanel(new BorderLayout(5, 5));
 
         postCard.setBackground(UITheme.PANEL_BACKGROUND);
         postCard.setOpaque(true);
-
         // Style the post title.
         TitledBorder postBorder =
-            BorderFactory.createTitledBorder("Post");
+            BorderFactory.createTitledBorder(username);
 
         postBorder.setTitleColor(UITheme.TEXT_COLOR);
         postBorder.setTitleFont(
@@ -158,12 +157,24 @@ public class PostsPanel extends JPanel {
 
         // Visual placeholders until functionality is connected.
         editButton.setEnabled(false);
-        deleteButton.setEnabled(false);
+        deleteButton.setEnabled(true);
 
-        buttonPanel.add(editButton);
+       // buttonPanel.add(editButton);
         buttonPanel.add(deleteButton);
 
         postCard.add(buttonPanel, BorderLayout.SOUTH);
+
+        deleteButton.addActionListener(e -> {
+            String postTextDelete = postText.getText();
+            dbManager.deletePost(postTextDelete);
+            postCard.revalidate();
+            postCard.repaint();
+            
+
+
+
+
+        });
 
         return postCard;
     }

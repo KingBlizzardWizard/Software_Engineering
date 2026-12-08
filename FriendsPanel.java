@@ -4,6 +4,9 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -25,6 +28,7 @@ public class FriendsPanel extends JPanel {
     private JPanel friendsListPanel;
     private JPanel incomingRequestsPanel;
     private JPanel outgoingRequestsPanel;
+    private static final String DB_URL = "jdbc:sqlite:userdata.db";
 
     public FriendsPanel() {
 
@@ -93,10 +97,7 @@ public class FriendsPanel extends JPanel {
 
         friendsListPanel = createListPanel();
 
-        // Temporary sample friends.
-        addFriendCard("Joey");
-        addFriendCard("John");
-        addFriendCard("Owen");
+        
 
         JScrollPane scrollPane = new JScrollPane(friendsListPanel);
         scrollPane.setBorder(
@@ -109,7 +110,13 @@ public class FriendsPanel extends JPanel {
         panel.add(title, BorderLayout.NORTH);
         panel.add(scrollPane, BorderLayout.CENTER);
 
+
+        
+
+
+
         return panel;
+
     }
 
     // Find Friends tab.
@@ -142,6 +149,10 @@ public class FriendsPanel extends JPanel {
             "Enter the username you want to find"
         );
 
+
+        JButton sendFriendRequestButton = new JButton("Add Friend");
+        sendFriendRequestButton.setPreferredSize(new Dimension(110,40));
+
         searchButton = new JButton("Search");
 
         searchButton.setPreferredSize(
@@ -161,7 +172,10 @@ public class FriendsPanel extends JPanel {
             searchButton,
             BorderLayout.EAST
         );
+        
+        searchInputPanel.add(sendFriendRequestButton,BorderLayout.SOUTH);
 
+            sendFriendRequestButton.addActionListener(e -> FriendManager.sendFriendRequest(main.accountName, usernameSearchField.getText()));
         // Search results.
         resultsPanel = createListPanel();
 
@@ -220,6 +234,21 @@ public class FriendsPanel extends JPanel {
         addIncomingRequest("Morgan Chen");
 
         addOutgoingRequest("Casey Brooks");
+
+        String sqlQuery = "SELECT user2 FROM friends WHERE status = 'PENDING' AND user1 = '" + main.retrievedUsername + "'";
+        try (var conn = DriverManager.getConnection(DB_URL);
+             var stmt = conn.createStatement();
+             var rs = stmt.executeQuery(sqlQuery)) {
+
+            System.out.println("Retrieving user friends");
+            System.out.println(rs.getString("user2"));
+
+            while (rs.next()) {
+                System.out.println("adding requests");
+                String user2 = rs.getString("user2");
+                addIncomingRequest(user2);
+            }
+        }catch(SQLException e){}
 
         panel.add(
             createRequestSection(
@@ -295,6 +324,7 @@ public class FriendsPanel extends JPanel {
 
     // Creates a friend card.
     private void addFriendCard(String username) {
+        JButton sendRequestButton = new JButton("Send friend request");
 
         JPanel card = createUserCard(username);
 
@@ -324,8 +354,8 @@ public class FriendsPanel extends JPanel {
         JButton declineButton = new JButton("Decline");
 
         // Disabled until request functionality is connected.
-        acceptButton.setEnabled(false);
-        declineButton.setEnabled(false);
+        acceptButton.setEnabled(true);
+        declineButton.setEnabled(true);
 
         JPanel buttons = new JPanel(
             new FlowLayout(FlowLayout.RIGHT, 6, 0)
@@ -339,6 +369,29 @@ public class FriendsPanel extends JPanel {
 
         incomingRequestsPanel.add(card);
         incomingRequestsPanel.add(Box.createVerticalStrut(10));
+        acceptButton.addActionListener(e ->{
+
+            FriendManager.acceptFriendRequest(main.retrievedUsername,username);
+            buttons.getParent().getParent().remove(card);
+            friendsListPanel.revalidate();
+            friendsListPanel.repaint();
+        });
+        declineButton.addActionListener(e ->{
+
+            FriendManager.denyFriendRequest(main.retrievedUsername, username);
+            buttons.getParent().getParent().remove(card);
+            friendsListPanel.revalidate();
+            friendsListPanel.repaint();
+
+
+
+
+
+        });
+
+
+
+
     }
 
     // Creates an outgoing request card.

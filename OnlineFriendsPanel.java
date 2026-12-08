@@ -54,9 +54,6 @@ public class OnlineFriendsPanel extends JPanel {
         friendsList.setBackground(UITheme.PANEL_BACKGROUND);
 
         // Placeholder friends until the database is connected.
-        addFriend("Joey");
-        addFriend("John");
-        addFriend("Owen");
 
         JScrollPane friendsScroll = new JScrollPane(friendsList);
         friendsScroll.setBorder(BorderFactory.createEmptyBorder());

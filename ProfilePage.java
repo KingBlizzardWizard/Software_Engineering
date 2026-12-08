@@ -124,7 +124,7 @@ public class ProfilePage extends JPanel {
             BorderFactory.createEmptyBorder(0, 10, 10, 10)
         );
 
-        showEmptyPostsMessage();
+       // showEmptyPostsMessage();
 
         JScrollPane postsScroll = new JScrollPane(profilePosts);
         postsScroll.setBorder(
@@ -184,14 +184,14 @@ public class ProfilePage extends JPanel {
     }
 
     // Adds a post to the profile page.
-    public void addProfilePost(String content) {
+    public void addProfilePost(String content, String username) {
 
         if (profilePosts.getComponentCount() == 1
                 && profilePosts.getComponent(0) instanceof JLabel) {
             profilePosts.removeAll();
         }
 
-        JPanel postCard = PostsPanel.createPostCard(content);
+        JPanel postCard = PostsPanel.createPostCard(content,username );
 
         profilePosts.add(postCard);
         profilePosts.add(javax.swing.Box.createVerticalStrut(10));
@@ -203,10 +203,10 @@ public class ProfilePage extends JPanel {
     // Displays a message when the user has no posts.
     public void showEmptyPostsMessage() {
 
-        profilePosts.removeAll();
+       profilePosts.removeAll();
 
         JLabel emptyPosts = new JLabel(
-            "posts will appear here.",
+            "Posts will appear here.",
             SwingConstants.CENTER
         );
 

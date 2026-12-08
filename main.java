@@ -28,6 +28,7 @@ public class main {
     public static String retrievedBio;
     public static String retrievedBirthday;
     public static String retrievedUsername;
+    public static String accountName;
 
     public static void main(String[] args) {
         login.createWindow();
@@ -35,12 +36,15 @@ public class main {
 
     // Loads profile information and creates the application window.
     public static void initializeDefaultProfile(String user_ID) {
+        accountName = user_ID;
+        
+
 
         int playerId = -1;
         String retrievedProfilePicture = null;
 
         String sqlQuery =
-            "SELECT player_id, Username, Bio, Birthday, ProfilePicture "
+            "SELECT player_id, Username, Bio, Birthday, ProfilePicture, name "
             + "FROM player WHERE name = ?";
 
         try (var conn = DriverManager.getConnection(DB_URL);
@@ -54,8 +58,7 @@ public class main {
                     retrievedUsername = rs.getString("Username");
                     retrievedBio = rs.getString("Bio");
                     retrievedBirthday = rs.getString("Birthday");
-                    retrievedProfilePicture =
-                        rs.getString("ProfilePicture");
+                    retrievedProfilePicture = rs.getString("ProfilePicture");
                 }
             }
 
@@ -64,6 +67,7 @@ public class main {
             System.out.println("Bio: " + retrievedBio);
             System.out.println("Birthday: " + retrievedBirthday);
             System.out.println("Player ID: " + playerId);
+            System.out.println("Account name:" + user_ID);
 
         } catch (SQLException ex) {
             System.out.println("Profile loading failed: " + ex.getMessage());
@@ -84,8 +88,8 @@ public class main {
         JPanel leftPanel = new JPanel(new BorderLayout());
         leftPanel.setPreferredSize(new Dimension(180, 0));
 
-        OnlineFriendsPanel rightPanel = new OnlineFriendsPanel();
-        rightPanel.setPreferredSize(new Dimension(180, 0));
+      //  OnlineFriendsPanel rightPanel = new OnlineFriendsPanel();
+      //  rightPanel.setPreferredSize(new Dimension(180, 0));
 
         // PROFILE SIDEBAR.
         ProfilePanel profileSidebar = new ProfilePanel(
@@ -380,13 +384,13 @@ public class main {
 
         mainPanel.add(leftPanel, BorderLayout.WEST);
         mainPanel.add(pagePanel, BorderLayout.CENTER);
-        mainPanel.add(rightPanel, BorderLayout.EAST);
+      //  mainPanel.add(rightPanel, BorderLayout.EAST);
 
         frame.add(mainPanel, BorderLayout.CENTER);
 
         // LOAD EXISTING POSTS.
         String postSqlQuery =
-            "SELECT PostText FROM posts ORDER BY PostID DESC";
+            "SELECT PostText, Author FROM posts ORDER BY PostID DESC";
 
         try (var conn = DriverManager.getConnection(DB_PostURL);
              var stmt = conn.createStatement();
@@ -397,9 +401,12 @@ public class main {
             while (rs.next()) {
 
                 String retrievedText = rs.getString("PostText");
+                String currentUsername = rs.getString("Author");
+                
+                profilePage.addProfilePost(retrievedText, currentUsername);
 
                 posts.add(
-                    PostsPanel.createPostCard(retrievedText)
+                    PostsPanel.createPostCard(retrievedText,currentUsername)
                 );
 
                 posts.add(new JLabel(" "));
@@ -410,6 +417,8 @@ public class main {
                 "Post loading failed: " + ex.getMessage()
             );
         }
+
+        
 
         // CREATE POST.
         postsButton.addActionListener(e -> {
@@ -426,13 +435,14 @@ public class main {
 
             try (var conn = DriverManager.getConnection(DB_PostURL);
                  PreparedStatement stmt = conn.prepareStatement(
-                     "INSERT INTO posts (PostText) VALUES (?)"
+                     "INSERT INTO posts (PostText, Author) VALUES (?,?)"
                  )) {
 
                 stmt.setString(1, newPost);
+                stmt.setString(2, retrievedUsername);
                 stmt.executeUpdate();
 
-                posts.add(PostsPanel.createPostCard(newPost));
+                posts.add(PostsPanel.createPostCard(newPost, retrievedUsername));
                 posts.add(new JLabel(" "));
 
                 posts.revalidate();
@@ -455,6 +465,9 @@ public class main {
 
         frame.setVisible(true);
     }
+
+
+    
 
     // USER SEARCH.
     private static void searchUsers(
